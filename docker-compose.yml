@@ -1,0 +1,191 @@
+# The House Sec — full local stack. Copy .env.example to .env and adjust.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-thehousesec}
+      POSTGRES_USER: ${DB_USER:-thehousesec}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-thehousesec}
+    volumes: [ postgres-data:/var/lib/postgresql/data ]
+    ports: [ "${DB_PORT:-5432}:5432" ]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-thehousesec}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports: [ "${RABBITMQ_PORT:-5672}:5672", "15672:15672" ]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  api-gateway:
+    build: { context: ., dockerfile: backend/api-gateway/Dockerfile }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-please-32chars}
+      AUTH_URI: http://auth-service:8086
+      DISCOVERY_URI: http://camera-discovery-service:8081
+      MANAGEMENT_URI: http://camera-management-service:8082
+      MOTION_URI: http://motion-detection-service:8083
+      RECORDING_URI: http://recording-service:8084
+      NOTIFICATION_URI: http://notification-service:8085
+    ports: [ "${GATEWAY_PORT:-8080}:8080" ]
+    restart: unless-stopped
+
+  camera-discovery-service:
+    build: { context: ., dockerfile: backend/camera-discovery-service/Dockerfile }
+    environment:
+      DB_HOST: postgres
+      DB_NAME: ${DB_NAME:-thehousesec}
+      DB_USER: ${DB_USER:-thehousesec}
+      DB_PASSWORD: ${DB_PASSWORD:-thehousesec}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      DISCOVERY_SUBNET: ${DISCOVERY_SUBNET:-}   # e.g. 192.168.1.0/24 (recommended in Docker)
+      CAMERA_USERNAME: ${CAMERA_USERNAME:-admin}
+      CAMERA_PASSWORD: ${CAMERA_PASSWORD:-}
+    ports: [ "8081:8081" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
+
+  camera-management-service:
+    build: { context: ., dockerfile: backend/camera-management-service/Dockerfile }
+    environment:
+      DB_HOST: postgres
+      DB_NAME: ${DB_NAME:-thehousesec}
+      DB_USER: ${DB_USER:-thehousesec}
+      DB_PASSWORD: ${DB_PASSWORD:-thehousesec}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      CAMERA_SECRET_KEY: ${CAMERA_SECRET_KEY:-change-me-camera-secret}
+    ports: [ "8082:8082" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
+
+  motion-detection-service:
+    build: { context: ., dockerfile: backend/motion-detection-service/Dockerfile }
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      MANAGEMENT_URL: http://camera-management-service:8082
+      MOTION_SENSITIVITY: ${MOTION_SENSITIVITY:-0.02}
+      MOTION_MIN_AREA: ${MOTION_MIN_AREA:-800}
+      MOTION_COOLDOWN: ${MOTION_COOLDOWN:-15}
+    ports: [ "8083:8083" ]
+    depends_on: { rabbitmq: { condition: service_healthy } }
+    restart: unless-stopped
+
+  recording-service:
+    build: { context: ., dockerfile: backend/recording-service/Dockerfile }
+    environment:
+      DB_HOST: postgres
+      DB_NAME: ${DB_NAME:-thehousesec}
+      DB_USER: ${DB_USER:-thehousesec}
+      DB_PASSWORD: ${DB_PASSWORD:-thehousesec}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      MANAGEMENT_URL: http://camera-management-service:8082
+      RECORDINGS_PATH: /recordings
+      RECORDING_PRE_BUFFER: ${RECORDING_PRE_BUFFER:-5}
+      RECORDING_POST_BUFFER: ${RECORDING_POST_BUFFER:-30}
+      RECORDING_RETENTION_DAYS: ${RECORDING_RETENTION_DAYS:-30}
+      RECORDING_MAX_GB: ${RECORDING_MAX_GB:-100}
+    volumes: [ ./recordings:/recordings ]
+    ports: [ "8084:8084" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
+
+  notification-service:
+    build: { context: ., dockerfile: backend/notification-service/Dockerfile }
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      NOTIFICATION_COOLDOWN: ${NOTIFICATION_COOLDOWN:-60}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      NOTIFICATION_EMAIL_TO: ${NOTIFICATION_EMAIL_TO:-}
+      NOTIFICATION_EMAIL_FROM: ${NOTIFICATION_EMAIL_FROM:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    ports: [ "8085:8085" ]
+    depends_on: { rabbitmq: { condition: service_healthy } }
+    restart: unless-stopped
+
+  auth-service:
+    build: { context: ., dockerfile: backend/auth-service/Dockerfile }
+    environment:
+      DB_HOST: postgres
+      DB_NAME: ${DB_NAME:-thehousesec}
+      DB_USER: ${DB_USER:-thehousesec}
+      DB_PASSWORD: ${DB_PASSWORD:-thehousesec}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/login/oauth2/code/google}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-arquitetossti@gmail.com}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-please-32chars}
+    ports: [ "8086:8086" ]
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: unless-stopped
+
+  shell:
+    build:
+      context: .
+      dockerfile: frontend/shell/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+        VITE_CAMERAS_REMOTE: ${VITE_CAMERAS_REMOTE:-http://localhost:3001/assets/remoteEntry.js}
+        VITE_RECORDINGS_REMOTE: ${VITE_RECORDINGS_REMOTE:-http://localhost:3002/assets/remoteEntry.js}
+        VITE_CONFIG_REMOTE: ${VITE_CONFIG_REMOTE:-http://localhost:3003/assets/remoteEntry.js}
+    ports: [ "3000:80" ]
+    restart: unless-stopped
+
+  cameras-mf:
+    build:
+      context: .
+      dockerfile: frontend/cameras-mf/Dockerfile
+      args: { VITE_API_URL: "${VITE_API_URL:-http://localhost:8080}" }
+    ports: [ "3001:80" ]
+    restart: unless-stopped
+
+  recordings-mf:
+    build:
+      context: .
+      dockerfile: frontend/recordings-mf/Dockerfile
+      args: { VITE_API_URL: "${VITE_API_URL:-http://localhost:8080}" }
+    ports: [ "3002:80" ]
+    restart: unless-stopped
+
+  config-mf:
+    build:
+      context: .
+      dockerfile: frontend/config-mf/Dockerfile
+      args: { VITE_API_URL: "${VITE_API_URL:-http://localhost:8080}" }
+    ports: [ "3003:80" ]
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
