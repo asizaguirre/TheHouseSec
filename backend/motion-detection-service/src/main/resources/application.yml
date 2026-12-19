@@ -1,0 +1,20 @@
+server:
+  port: ${PORT:${MOTION_PORT:8083}}
+spring:
+  application: { name: motion-detection-service }
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+thehousesec:
+  motion:
+    management-url: ${MANAGEMENT_URL:http://localhost:8082}
+    sensitivity: ${MOTION_SENSITIVITY:0.02}   # fraction of changed pixels
+    min-area: ${MOTION_MIN_AREA:800}          # minimum changed pixels
+    cooldown-seconds: ${MOTION_COOLDOWN:15}
+    pixel-threshold: 25
+    frame-skip: 2
+    refresh-seconds: 30
+management: { endpoints: { web: { exposure: { include: health,info } } } }
+logging: { level: { com.thehousesec: INFO } }
