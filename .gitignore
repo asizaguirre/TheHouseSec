@@ -1,0 +1,10 @@
+.env
+recordings/*
+!recordings/.gitkeep
+backend/**/target/
+frontend/**/node_modules/
+frontend/**/dist/
+.idea/
+*.iml
+.vscode/
+.DS_Store
