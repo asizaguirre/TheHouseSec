@@ -1,0 +1,110 @@
+# The House Sec — Render Blueprint (contas novas, sem misturar com outros projetos)
+# Secrets marcados sync:false são pedidos no painel do Render na criação.
+# ATENÇÃO: discovery/motion/recording precisam enxergar as câmeras na rede
+# local — no Render eles só funcionam com câmeras acessíveis via VPN/túnel
+# ou IP público. O desenho recomendado está no README (seção de publicação).
+services:
+  - type: web
+    name: thehousesec-auth
+    runtime: docker
+    dockerfilePath: ./backend/auth-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - { key: SPRING_DATASOURCE_URL, sync: false }       # jdbc:postgresql://ep-....neon.tech/thehousesec?sslmode=require
+      - { key: SPRING_DATASOURCE_USERNAME, sync: false }
+      - { key: SPRING_DATASOURCE_PASSWORD, sync: false }
+      - { key: GOOGLE_CLIENT_ID, sync: false }
+      - { key: GOOGLE_CLIENT_SECRET, sync: false }
+      - { key: GOOGLE_REDIRECT_URI, sync: false }         # https://SEU-DOMINIO/login/oauth2/code/google
+      - { key: ADMIN_EMAIL, value: arquitetossti@gmail.com }
+      - { key: FRONTEND_URL, sync: false }                # https://SEU-DOMINIO
+      - { key: JWT_SECRET, generateValue: true }
+  - type: web
+    name: thehousesec-gateway
+    runtime: docker
+    dockerfilePath: ./backend/api-gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - { key: JWT_SECRET, sync: false }                  # MESMO valor do auth-service
+      - { key: AUTH_URI, sync: false }
+      - { key: DISCOVERY_URI, sync: false }
+      - { key: MANAGEMENT_URI, sync: false }
+      - { key: MOTION_URI, sync: false }
+      - { key: RECORDING_URI, sync: false }
+      - { key: NOTIFICATION_URI, sync: false }
+  - type: web
+    name: thehousesec-management
+    runtime: docker
+    dockerfilePath: ./backend/camera-management-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - { key: SPRING_DATASOURCE_URL, sync: false }
+      - { key: SPRING_DATASOURCE_USERNAME, sync: false }
+      - { key: SPRING_DATASOURCE_PASSWORD, sync: false }
+      - { key: CAMERA_SECRET_KEY, generateValue: true }
+      - { key: RABBITMQ_HOST, sync: false }
+      - { key: RABBITMQ_PORT, value: "5672" }
+      - { key: RABBITMQ_USER, sync: false }
+      - { key: RABBITMQ_PASSWORD, sync: false }
+  - type: web
+    name: thehousesec-discovery
+    runtime: docker
+    dockerfilePath: ./backend/camera-discovery-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - { key: SPRING_DATASOURCE_URL, sync: false }
+      - { key: SPRING_DATASOURCE_USERNAME, sync: false }
+      - { key: SPRING_DATASOURCE_PASSWORD, sync: false }
+      - { key: DISCOVERY_SUBNET, sync: false }            # ex.: 192.168.1.0/24
+      - { key: CAMERA_USERNAME, value: admin }
+      - { key: CAMERA_PASSWORD, sync: false }
+      - { key: RABBITMQ_HOST, sync: false }
+      - { key: RABBITMQ_USER, sync: false }
+      - { key: RABBITMQ_PASSWORD, sync: false }
+  - type: web
+    name: thehousesec-motion
+    runtime: docker
+    dockerfilePath: ./backend/motion-detection-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - { key: MANAGEMENT_URL, sync: false }
+      - { key: MOTION_SENSITIVITY, value: "0.02" }
+      - { key: MOTION_MIN_AREA, value: "800" }
+      - { key: MOTION_COOLDOWN, value: "15" }
+      - { key: RABBITMQ_HOST, sync: false }
+      - { key: RABBITMQ_USER, sync: false }
+      - { key: RABBITMQ_PASSWORD, sync: false }
+  - type: web
+    name: thehousesec-recording
+    runtime: docker
+    dockerfilePath: ./backend/recording-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    disk: { name: recordings, mountPath: /recordings, sizeGB: 10 }
+    envVars:
+      - { key: SPRING_DATASOURCE_URL, sync: false }
+      - { key: SPRING_DATASOURCE_USERNAME, sync: false }
+      - { key: SPRING_DATASOURCE_PASSWORD, sync: false }
+      - { key: MANAGEMENT_URL, sync: false }
+      - { key: RECORDINGS_PATH, value: /recordings }
+      - { key: RABBITMQ_HOST, sync: false }
+      - { key: RABBITMQ_USER, sync: false }
+      - { key: RABBITMQ_PASSWORD, sync: false }
+  - type: web
+    name: thehousesec-notification
+    runtime: docker
+    dockerfilePath: ./backend/notification-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - { key: RABBITMQ_HOST, sync: false }
+      - { key: RABBITMQ_USER, sync: false }
+      - { key: RABBITMQ_PASSWORD, sync: false }
+      - { key: TELEGRAM_BOT_TOKEN, sync: false }
+      - { key: TELEGRAM_CHAT_ID, sync: false }
+      - { key: DISCORD_WEBHOOK_URL, sync: false }
