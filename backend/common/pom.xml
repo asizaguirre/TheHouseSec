@@ -4,5 +4,4 @@
  <parent><groupId>com.thehousesec</groupId><artifactId>the-house-sec-backend</artifactId><version>1.0.0</version><relativePath>../pom.xml</relativePath></parent>
  <artifactId>common</artifactId><name>The House Sec — Common</name>
  <dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-amqp</artifactId></dependency></dependencies>
- <build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build>
 </project>
