@@ -1,0 +1,29 @@
+server:
+  port: ${PORT:${RECORDING_PORT:8084}}
+spring:
+  application: { name: recording-service }
+  datasource:
+    # Neon example: SPRING_DATASOURCE_URL=jdbc:postgresql://ep-xxxx.sa-east-1.aws.neon.tech/thehousesec?sslmode=require
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:thehousesec}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:thehousesec}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:thehousesec}}
+  jpa: { hibernate: { ddl-auto: update }, open-in-view: false }
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+thehousesec:
+  recording:
+    management-url: ${MANAGEMENT_URL:http://localhost:8082}
+    base-path: ${RECORDINGS_PATH:/recordings}
+    ffmpeg-path: ${FFMPEG_PATH:ffmpeg}
+    pre-buffer-seconds: ${RECORDING_PRE_BUFFER:5}
+    post-buffer-seconds: ${RECORDING_POST_BUFFER:30}
+    max-recording-seconds: 600
+    segment-seconds: 2
+    segment-wrap: 900
+    retention-days: ${RECORDING_RETENTION_DAYS:30}
+    max-storage-gb: ${RECORDING_MAX_GB:100}
+management: { endpoints: { web: { exposure: { include: health,info } } } }
+logging: { level: { com.thehousesec: INFO } }
