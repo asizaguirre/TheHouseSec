@@ -1,0 +1,34 @@
+server:
+  port: ${PORT:${GATEWAY_PORT:8080}}
+spring:
+  application: { name: api-gateway }
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]': { allowedOriginPatterns: "*", allowedMethods: "*", allowedHeaders: "*" }
+      routes:
+        - id: auth
+          uri: ${AUTH_URI:http://localhost:8086}
+          predicates: [ Path=/api/auth/**,/oauth2/**,/login/oauth2/** ]
+        - id: camera-discovery
+          uri: ${DISCOVERY_URI:http://localhost:8081}
+          predicates: [ Path=/api/discovery/** ]
+          filters: [ StripPrefix=2 ]
+        - id: camera-management
+          uri: ${MANAGEMENT_URI:http://localhost:8082}
+          predicates: [ Path=/api/cameras/** ]
+        - id: motion-detection
+          uri: ${MOTION_URI:http://localhost:8083}
+          predicates: [ Path=/api/motion/** ]
+        - id: recording
+          uri: ${RECORDING_URI:http://localhost:8084}
+          predicates: [ Path=/api/recordings/** ]
+        - id: notification
+          uri: ${NOTIFICATION_URI:http://localhost:8085}
+          predicates: [ Path=/api/notifications/** ]
+thehousesec:
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-please-32chars}
+    ttl-seconds: 43200
+management: { endpoints: { web: { exposure: { include: health,info } } } }
