@@ -1,0 +1,16 @@
+# Linux only: run the camera-facing services on the host network so subnet
+# auto-detection and RTSP reach the LAN exactly like a native process.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.host.yml up --build
+services:
+  camera-discovery-service:
+    network_mode: host
+    ports: !override []
+    environment: { RABBITMQ_HOST: localhost }
+  motion-detection-service:
+    network_mode: host
+    ports: !override []
+    environment: { RABBITMQ_HOST: localhost, MANAGEMENT_URL: "http://localhost:8082" }
+  recording-service:
+    network_mode: host
+    ports: !override []
+    environment: { RABBITMQ_HOST: localhost, DB_HOST: localhost, MANAGEMENT_URL: "http://localhost:8082" }
