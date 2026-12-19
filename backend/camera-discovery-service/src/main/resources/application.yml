@@ -1,0 +1,31 @@
+server:
+  port: ${PORT:${DISCOVERY_PORT:8081}}
+spring:
+  application: { name: camera-discovery-service }
+
+  datasource:
+    # Neon example: SPRING_DATASOURCE_URL=jdbc:postgresql://ep-xxxx.sa-east-1.aws.neon.tech/thehousesec?sslmode=require
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:thehousesec}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:thehousesec}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:thehousesec}}
+  jpa: { hibernate: { ddl-auto: update }, open-in-view: false }
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+thehousesec:
+  discovery:
+    subnet: ${DISCOVERY_SUBNET:}              # empty = auto-detect, e.g. 192.168.1.0/24
+    username: ${CAMERA_USERNAME:admin}
+    password: ${CAMERA_PASSWORD:}             # RTSP/NVR password set in the YooSee app
+    ports: [554, 5000, 80, 8080, 8554]
+    rtsp-paths: [/onvif1, /onvif2, /11, /live.sdp, /stream1, /h264]
+    connect-timeout-ms: 400
+    rtsp-timeout-ms: 2500
+    concurrency: 128
+    validate-with-ffprobe: ${DISCOVERY_VALIDATE_FFPROBE:true}
+    ffprobe-path: ${FFPROBE_PATH:ffprobe}
+    ffprobe-timeout-seconds: 8
+management: { endpoints: { web: { exposure: { include: health,info } } } }
+logging: { level: { com.thehousesec: INFO } }
