@@ -14,8 +14,8 @@ import java.util.concurrent.ConcurrentHashMap;
     private final JavaMailSender mailSender; private final Map<UUID, Instant> lastSent = new ConcurrentHashMap<>();
     public NotificationListener(NotificationProperties props, Optional<JavaMailSender> mailSender) {
         this.props = props; this.mailSender = mailSender.orElse(null); }
-    @Bean Queue notificationQueue() { return QueueBuilder.durable(QUEUE).build(); }
-    @Bean Binding notificationBinding(Queue notificationQueue, TopicExchange eventsExchange) {
+    @Bean org.springframework.amqp.core.Queue notificationQueue() { return QueueBuilder.durable(QUEUE).build(); }
+    @Bean Binding notificationBinding(org.springframework.amqp.core.Queue notificationQueue, TopicExchange eventsExchange) {
         return BindingBuilder.bind(notificationQueue).to(eventsExchange).with(EventTopics.MOTION_DETECTED); }
 
     @RabbitListener(queues = QUEUE)
