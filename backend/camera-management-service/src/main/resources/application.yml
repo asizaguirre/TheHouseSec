@@ -1,0 +1,19 @@
+server:
+  port: ${PORT:${MANAGEMENT_PORT:8082}}
+spring:
+  application: { name: camera-management-service }
+  datasource:
+    # Neon example: SPRING_DATASOURCE_URL=jdbc:postgresql://ep-xxxx.sa-east-1.aws.neon.tech/thehousesec?sslmode=require
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:thehousesec}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:thehousesec}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:thehousesec}}
+  jpa: { hibernate: { ddl-auto: update }, open-in-view: false }
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+thehousesec:
+  camera-secret-key: ${CAMERA_SECRET_KEY:change-me-camera-secret}
+  health-check-ms: 30000
+management: { endpoints: { web: { exposure: { include: health,info } } } }
