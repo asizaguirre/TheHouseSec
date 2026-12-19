@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+ <modelVersion>4.0.0</modelVersion>
+ <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.3.5</version><relativePath/></parent>
+ <groupId>com.thehousesec</groupId><artifactId>the-house-sec-backend</artifactId><version>1.0.0</version><packaging>pom</packaging>
+ <name>The House Sec — Backend</name>
+ <description>Local-first, motion-only home camera security. Created by Alam Izaguirre (A.I.).</description>
+ <modules><module>common</module><module>api-gateway</module><module>camera-discovery-service</module><module>camera-management-service</module><module>motion-detection-service</module><module>recording-service</module><module>notification-service</module><module>auth-service</module></modules>
+ <properties>
+  <java.version>21</java.version><spring-cloud.version>2023.0.3</spring-cloud.version>
+  <javacv.version>1.5.10</javacv.version><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+ </properties>
+ <dependencyManagement><dependencies>
+  <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-dependencies</artifactId><version>${spring-cloud.version}</version><type>pom</type><scope>import</scope></dependency>
+ </dependencies></dependencyManagement>
+ <dependencies>
+  <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+  <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+ </dependencies>
+ <build><pluginManagement><plugins>
+  <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
+ </plugins></pluginManagement></build>
+</project>
