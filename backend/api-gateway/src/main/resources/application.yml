@@ -10,7 +10,7 @@ spring:
       routes:
         - id: auth
           uri: ${AUTH_URI:http://localhost:8086}
-          predicates: [ Path=/api/auth/**,/oauth2/**,/login/oauth2/** ]
+          predicates: [ "Path=/api/auth/**,/oauth2/**,/login/oauth2/**" ]
         - id: camera-discovery
           uri: ${DISCOVERY_URI:http://localhost:8081}
           predicates: [ Path=/api/discovery/** ]
