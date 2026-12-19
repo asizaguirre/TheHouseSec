@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:${AUTH_PORT:8086}}
+spring:
+  application: { name: auth-service }
+
+  datasource:
+    # Neon example: SPRING_DATASOURCE_URL=jdbc:postgresql://ep-xxxx.sa-east-1.aws.neon.tech/thehousesec?sslmode=require
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:thehousesec}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:thehousesec}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:thehousesec}}
+  jpa: { hibernate: { ddl-auto: update }, open-in-view: false }
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: [openid, profile, email]
+            # Must match EXACTLY an Authorized redirect URI in Google Cloud Console.
+            redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/login/oauth2/code/google}
+thehousesec:
+  admin-email: ${ADMIN_EMAIL:arquitetossti@gmail.com}   # auto-promoted to ADMIN
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-please-32chars}
+    ttl-seconds: 43200
+management: { endpoints: { web: { exposure: { include: health,info } } } }
+logging: { level: { com.thehousesec: INFO } }
