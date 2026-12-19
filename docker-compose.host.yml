@@ -5,7 +5,7 @@ services:
   camera-discovery-service:
     network_mode: host
     ports: !override []
-    environment: { RABBITMQ_HOST: localhost }
+    environment: { RABBITMQ_HOST: localhost, DB_HOST: localhost }
   motion-detection-service:
     network_mode: host
     ports: !override []
