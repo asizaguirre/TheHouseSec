@@ -76,7 +76,7 @@ for entrada in "${CAMS[@]}"; do
   for p in "${PATHS[@]}"; do
     rota="${p//\{U\}/$USER_CAM}"; rota="${rota//\{P\}/$PASS}"
     url="rtsp://${USER_ENC}:${PASS_ENC}@${ip}:554${rota}"
-    if timeout 8 ffprobe -v error -rtsp_transport tcp \
+    if timeout 8 ffprobe -v error \
          -show_entries stream=codec_name -of csv=p=0 "$url" 2>/dev/null | grep -q .; then
       found="$url"
       echo "RTSP OK: rtsp://${USER_CAM}:***@${ip}:554${p}"
