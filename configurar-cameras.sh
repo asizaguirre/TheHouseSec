@@ -9,7 +9,6 @@ USER_CAM="${CAM_USER:-admin}"
 
 # Câmeras na ordem: nome|ip
 CAMS=(
-  "Camera 1 NVR|192.168.0.90"
   "Cozinha|192.168.0.21"
   "Cozinha P|192.168.0.22"
 )
