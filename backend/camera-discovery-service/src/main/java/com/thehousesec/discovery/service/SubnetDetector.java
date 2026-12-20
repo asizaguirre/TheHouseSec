@@ -28,6 +28,8 @@ import java.net.*; import java.util.*;
         throw new IllegalStateException("Could not auto-detect subnet. Set DISCOVERY_SUBNET=192.168.1.0/24");
     }
     public Subnet parseCidr(String cidr) {
+        // Accept a plain IP (e.g. 192.168.0.22) or range start: scan its /24.
+        if (!cidr.contains("/")) cidr = cidr + "/24";
         String[] parts = cidr.split("/");
         if (parts.length != 2) throw new IllegalArgumentException("Invalid CIDR: " + cidr);
         int prefix = Integer.parseInt(parts[1]);
