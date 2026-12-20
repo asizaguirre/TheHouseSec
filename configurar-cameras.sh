@@ -4,6 +4,7 @@
 set -u
 
 API="http://localhost:8082/api/cameras"
+[ -f .env ] && set -a && . ./.env && set +a
 USER_CAM="${CAM_USER:-admin}"
 
 # Câmeras na ordem: nome|ip
@@ -31,7 +32,6 @@ fi
 # IPs já cadastrados (evita duplicar ao rodar de novo)
 EXISTENTES="$(curl -fsS --max-time 5 "$API" 2>/dev/null || echo '[]')"
 
-read -rsp "Senha das câmeras/NVR (não aparece): " PASS; echo
 
 # URL-encode da senha para o trecho de autenticação da URL RTSP
 urlenc() {
@@ -41,7 +41,6 @@ urlenc() {
     printf '%s' "$1"
   fi
 }
-PASS_ENC="$(urlenc "$PASS")"
 USER_ENC="$(urlenc "$USER_CAM")"
 
 # Caminhos RTSP comuns (YooSee/XM, ONVIF genérico, Dahua, Hikvision...)
@@ -69,6 +68,9 @@ for entrada in "${CAMS[@]}"; do
     puladas=$((puladas+1)); continue
   fi
 
+  var="CAMERA_$(echo "$ip" | tr . _)_PASSWORD"; PASS="${!var:-${CAMERA_PASSWORD:-}}"
+  [ -z "$PASS" ] && { read -rsp "Senha de $name ($ip) (não aparece): " PASS; echo; }
+  PASS_ENC="$(urlenc "$PASS")"
   ping -c1 -W2 "$ip" >/dev/null 2>&1 && echo "ping OK" || echo "sem ping (pode ser firewall)"
 
   found=""
