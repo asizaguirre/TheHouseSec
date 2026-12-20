@@ -11,7 +11,11 @@ public final class RtspUrls {
     }
     public static String mask(String url) {
         if (url == null) return null;
-        return url.replaceFirst("(rtsp://[^:/@]+):[^@]*@", "$1:****@");
+        // Mask auth password and XM/YooSee-style path password
+        // (/user=admin_password=secret_channel=1_stream=0.sdp).
+        return url.replaceFirst("(rtsp://[^:/@]+):[^@]*@", "$1:****@")
+                  .replaceAll("(?i)(_password=)[^_&/]*", "$1****")
+                  .replaceAll("(?i)([?&]password=)[^&]*", "$1****");
     }
     public static String host(String url) { try { return URI.create(url).getHost(); } catch (Exception e) { return null; } }
     public static int port(String url, int fallback) {
