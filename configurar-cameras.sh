@@ -2,12 +2,12 @@
 # Configura as câmeras no TheHouseSec: testa RTSP e cadastra via API local.
 set -u
 cd /home/bugs/Downloads/TheHouseSec || exit 1
-read -rsp "Senha das câmeras/NVR (não aparece): " PASS; echo
 USER_CAM="${CAM_USER:-admin}"
-declare -A CAMS=( ["Camera 1 NVR"]="192.168.0.90" ["Camera 2"]="192.168.0.21" )
+declare -A CAMS=( ["Camera 1 NVR"]="192.168.0.90" ["Cozinha"]="192.168.0.21" ["Cozinha P"]="192.168.0.22" )
 PATHS=("/onvif1" "/onvif2" "/11" "/live.sdp" "/stream1" "/h264/ch1/main/av_stream" "/cam/realmonitor?channel=1&subtype=0")
 for name in "${!CAMS[@]}"; do
   ip="${CAMS[$name]}"; found=""
+  read -rsp "Senha de $name ($ip) (não aparece): " PASS; echo
   echo "== $name ($ip) =="
   ping -c1 -W2 "$ip" >/dev/null && echo "ping OK" || echo "sem ping (pode ser firewall)"
   for p in "${PATHS[@]}"; do
