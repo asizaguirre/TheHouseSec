@@ -142,7 +142,7 @@ Guia completo, com troubleshooting: [docs/YOOSEE_RTSP.md](docs/YOOSEE_RTSP.md).
 
 - **Login exclusivamente com conta Google** — não existe usuário/senha local.
 - No primeiro login o usuário é criado no banco automaticamente.
-- **`arquitetossti@gmail.com`** (configurável em `ADMIN_EMAIL`) é promovido a
+- **`asizaguirre@gmail.com`** (configurável em `ADMIN_EMAIL`) é promovido a
   **ADMIN** automaticamente; qualquer outro e-mail entra como **USER**.
 - Após o Google, o `auth-service` emite um **JWT**; o gateway valida em
   **todas** as rotas (exceto health e o próprio fluxo OAuth).
@@ -184,7 +184,7 @@ spring:
             scope: [openid, profile, email]
             redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/login/oauth2/code/google}
 thehousesec:
-  admin-email: ${ADMIN_EMAIL:arquitetossti@gmail.com}
+  admin-email: ${ADMIN_EMAIL:asizaguirre@gmail.com}
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
   jwt: { secret: ${JWT_SECRET}, ttl-seconds: 43200 }
 ```
@@ -195,7 +195,7 @@ thehousesec:
 |---|---|
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Credenciais OAuth do Google |
 | `GOOGLE_REDIRECT_URI` | Deve ser idêntica à cadastrada no Google |
-| `ADMIN_EMAIL` | E-mail promovido a ADMIN (padrão `arquitetossti@gmail.com`) |
+| `ADMIN_EMAIL` | E-mail promovido a ADMIN (padrão `asizaguirre@gmail.com`) |
 | `JWT_SECRET` | Assinatura do JWT (mesmo valor em auth e gateway) |
 | `CAMERA_SECRET_KEY` | Cifra as senhas das câmeras no banco |
 | `DISCOVERY_SUBNET` | Ex.: `192.168.1.0/24` (vazio = auto-detectar) |
@@ -239,7 +239,7 @@ frustração mais comum.
 ### 1) Neon.tech — projeto + banco PostgreSQL
 
 1. Crie a conta em [neon.tech](https://neon.tech) (pode ser com o Google
-   `arquitetossti@gmail.com`, assim fica tudo sob a mesma identidade).
+   `asizaguirre@gmail.com`, assim fica tudo sob a mesma identidade).
 2. **New Project** → nome `the-house-sec`, região mais perto de você
    (ex.: AWS `sa-east-1` São Paulo), PostgreSQL 16.
 3. No dashboard, copie a **connection string**. Ela vem assim:
@@ -271,7 +271,7 @@ frustração mais comum.
 
    | Serviço | Variáveis essenciais |
    |---|---|
-   | `thehousesec-auth` | `SPRING_DATASOURCE_*` (Neon), `GOOGLE_CLIENT_ID/SECRET`, `GOOGLE_REDIRECT_URI=https://SEU-DOMINIO/login/oauth2/code/google`, `ADMIN_EMAIL=arquitetossti@gmail.com`, `FRONTEND_URL=https://SEU-DOMINIO`, `JWT_SECRET` (gerado) |
+   | `thehousesec-auth` | `SPRING_DATASOURCE_*` (Neon), `GOOGLE_CLIENT_ID/SECRET`, `GOOGLE_REDIRECT_URI=https://SEU-DOMINIO/login/oauth2/code/google`, `ADMIN_EMAIL=asizaguirre@gmail.com`, `FRONTEND_URL=https://SEU-DOMINIO`, `JWT_SECRET` (gerado) |
    | `thehousesec-gateway` | `JWT_SECRET` (**mesmo valor** do auth), `AUTH_URI`, `DISCOVERY_URI`, `MANAGEMENT_URI`, `MOTION_URI`, `RECORDING_URI`, `NOTIFICATION_URI` (URLs públicas `https://thehousesec-*.onrender.com` de cada serviço) |
    | `thehousesec-management` | `SPRING_DATASOURCE_*`, `CAMERA_SECRET_KEY` (gerado), `RABBITMQ_*` |
    | `thehousesec-discovery` | `SPRING_DATASOURCE_*`, `DISCOVERY_SUBNET`, `CAMERA_USERNAME=admin`, `CAMERA_PASSWORD`, `RABBITMQ_*` |
@@ -310,7 +310,7 @@ frustração mais comum.
 ### 4) Google Cloud Console — credenciais OAuth 2.0
 
 1. Acesse [console.cloud.google.com](https://console.cloud.google.com) com
-   `arquitetossti@gmail.com` e crie um projeto novo: **The House Sec**.
+   `asizaguirre@gmail.com` e crie um projeto novo: **The House Sec**.
 2. **APIs & Services → OAuth consent screen:** tipo **External**, nome do app
    `The House Sec`, e-mail de suporte o seu; escopos `openid`, `profile`,
    `email`. Enquanto estiver em *Testing*, adicione seu e-mail em
@@ -325,7 +325,7 @@ frustração mais comum.
      - `https://SEU-DOMINIO/login/oauth2/code/google` (produção, via gateway)
 4. Copie **Client ID** e **Client secret** para `GOOGLE_CLIENT_ID` /
    `GOOGLE_CLIENT_SECRET` (`.env` local e/ou variáveis do Render).
-5. **Administrador:** garanta `ADMIN_EMAIL=arquitetossti@gmail.com` no
+5. **Administrador:** garanta `ADMIN_EMAIL=asizaguirre@gmail.com` no
    auth-service. No primeiro login com esse e-mail, a conta é criada já como
    **ADMIN**; qualquer outro e-mail Google entra como **USER**.
 

@@ -144,7 +144,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/login/oauth2/code/google}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-arquitetossti@gmail.com}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-asizaguirre@gmail.com}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production-please-32chars}
     ports: [ "8086:8086" ]

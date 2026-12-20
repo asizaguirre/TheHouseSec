@@ -21,7 +21,7 @@ spring:
             # Must match EXACTLY an Authorized redirect URI in Google Cloud Console.
             redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/login/oauth2/code/google}
 thehousesec:
-  admin-email: ${ADMIN_EMAIL:arquitetossti@gmail.com}   # auto-promoted to ADMIN
+  admin-email: ${ADMIN_EMAIL:asizaguirre@gmail.com}   # auto-promoted to ADMIN
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
   jwt:
     secret: ${JWT_SECRET:change-me-in-production-please-32chars}

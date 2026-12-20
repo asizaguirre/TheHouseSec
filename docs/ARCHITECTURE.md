@@ -61,7 +61,7 @@ cache temporário local.
 
 Login **exclusivamente com Google** no `auth-service` (Spring Security
 OAuth2/OIDC). No primeiro login o usuário é criado no banco; o e-mail de
-`ADMIN_EMAIL` (padrão `arquitetossti@gmail.com`) vira **ADMIN**
+`ADMIN_EMAIL` (padrão `asizaguirre@gmail.com`) vira **ADMIN**
 automaticamente, os demais **USER**. O serviço emite um JWT HS256 que o
 gateway valida em todas as rotas: leitura para qualquer autenticado, escrita
 e discovery só para ADMIN. Health e o fluxo OAuth são as únicas rotas públicas.

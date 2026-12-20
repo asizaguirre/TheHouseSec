@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service; import org.springframework.transa
 import java.time.Instant;
 /**
  * Automatic user registration on first Google login.
- * The configured admin e-mail (ADMIN_EMAIL, default arquitetossti@gmail.com)
+ * The configured admin e-mail (ADMIN_EMAIL, default asizaguirre@gmail.com)
  * is promoted to ADMIN on every login; everyone else starts as USER.
  * A manually promoted ADMIN is never demoted by a later login.
  */
@@ -12,7 +12,7 @@ import java.time.Instant;
     private static final Logger log = LoggerFactory.getLogger(UserProvisioningService.class);
     private final AppUserRepository repo; private final String adminEmail;
     public UserProvisioningService(AppUserRepository repo,
-            @Value("${thehousesec.admin-email:arquitetossti@gmail.com}") String adminEmail) {
+            @Value("${thehousesec.admin-email:asizaguirre@gmail.com}") String adminEmail) {
         this.repo = repo; this.adminEmail = adminEmail.trim().toLowerCase(); }
     @Transactional public AppUser provision(String email, String name, String pictureUrl) {
         String normalized = email.trim().toLowerCase();
